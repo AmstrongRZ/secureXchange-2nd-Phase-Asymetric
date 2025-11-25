@@ -1,0 +1,30 @@
+{% extends 'shared.html' %}
+{% block title %}Upload - SecureXchange{% endblock %}
+{% block content %}
+<h2>Upload & Encrypt File</h2>
+<p class="info-text">Files are encrypted with symmetric encryption. When sharing access with consultants, the symmetric key is encrypted with their RSA public key.</p>
+<form method="post" class="card form" enctype="multipart/form-data">
+  <label>Select File (Documents/Images)
+    <input type="file" name="file" accept=".xlsx,.xls,.pdf,.txt,.doc,.docx,image/*" required>
+  </label>
+  <div class="grid-2">
+    <label>Algorithm
+      <select name="algorithm">
+        <option value="AES">AES-256</option>
+        <option value="DES">DES</option>
+        <option value="RC4">RC4</option>
+      </select>
+    </label>
+    <label>Mode (non-ECB)
+      <select name="mode">
+        <option value="CBC">CBC</option>
+        <option value="CFB">CFB</option>
+        <option value="OFB">OFB</option>
+        <option value="CTR">CTR</option>
+      </select>
+      <small>For RC4, mode is ignored (stream cipher)</small>
+    </label>
+  </div>
+  <button class="btn btn-primary" type="submit">Encrypt & Upload</button>
+</form>
+{% endblock %}

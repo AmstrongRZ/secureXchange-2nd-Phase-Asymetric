@@ -1,0 +1,51 @@
+{% extends 'shared.html' %}
+{% block title %}Browse Organizations - SecureXchange{% endblock %}
+{% block content %}
+<h2>Browse Organizations</h2>
+<p class="info-text">Request access to encrypted files from organizations. When approved, the symmetric key will be securely shared using asymmetric encryption.</p>
+
+{% for org in organizations %}
+<section class="card">
+  <h3>{{ org['username'] }}</h3>
+  <p><strong>Organization ID:</strong> {{ org['id'] }}</p>
+  
+  {% if org['id'] in org_files and org_files[org['id']] %}
+  <h4>Available Files</h4>
+  <table class="table">
+    <thead>
+      <tr><th>File Name</th><th>Algorithm</th><th>Mode</th><th>Size</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+      {% for file in org_files[org['id']] %}
+      <tr>
+        <td>{{ file['filename_original'] }}</td>
+        <td>{{ file['algorithm'] }}</td>
+        <td>{{ file['mode'] or 'STREAM' }}</td>
+        <td>{{ file['size_cipher'] }} B</td>
+        <td>
+          <form action="{{ url_for('request_access') }}" method="post" style="display:inline;">
+            <input type="hidden" name="organization_id" value="{{ org['id'] }}">
+            <input type="hidden" name="file_id" value="{{ file['id'] }}">
+            <input type="text" name="message" placeholder="Optional message" size="30">
+            <button class="btn btn-primary" type="submit">Request Access</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">This organization has no files available.</p>
+  {% endif %}
+</section>
+{% else %}
+<section class="card">
+  <p>No organizations found.</p>
+</section>
+{% endfor %}
+
+<div class="actions">
+  <a href="{{ url_for('dashboard') }}" class="btn">Back to Dashboard</a>
+</div>
+{% endblock %}
+

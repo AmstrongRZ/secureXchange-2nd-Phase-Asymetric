@@ -1,0 +1,26 @@
+{% extends 'shared.html' %}
+{% block title %}Register - SecureXchange{% endblock %}
+{% block content %}
+<h2>Register</h2>
+<p class="info-text">Create a new account. RSA keypair will be generated automatically for secure key exchange.</p>
+<form method="post" class="card form" enctype="multipart/form-data">
+  <label>Username
+    <input type="text" name="username" required>
+  </label>
+  <label>Password
+    <input type="password" name="password" required>
+    <small>Used to encrypt your private key</small>
+  </label>
+  <label>Role
+    <select name="role" required>
+      <option value="consultant">Consultant</option>
+      <option value="organization">Organization</option>
+    </select>
+    <small>Organizations can upload files, Consultants can request access</small>
+  </label>
+  <label>Avatar (optional)
+    <input type="file" name="avatar" accept="image/*">
+  </label>
+  <button class="btn btn-primary" type="submit">Register</button>
+</form>
+{% endblock %}

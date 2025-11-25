@@ -1,0 +1,28 @@
+{% extends 'shared.html' %}
+{% block title %}Home - SecureXchange{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>🔐 Secure File Exchange System</h1>
+  <p>Upload, store, and share confidential reports securely using symmetric encryption (AES, DES, RC4) with asymmetric key distribution (RSA).</p>
+  
+  <div class="feature-grid">
+    <div class="feature-card">
+      <h3>🏢 For Organizations</h3>
+      <p>Upload and encrypt your confidential documents with strong symmetric encryption</p>
+    </div>
+    <div class="feature-card">
+      <h3>👔 For Consultants</h3>
+      <p>Request secure access to reports. Keys are shared encrypted with your RSA public key</p>
+    </div>
+    <div class="feature-card">
+      <h3>🔑 Hybrid Encryption</h3>
+      <p>Fast symmetric encryption for data, secure asymmetric encryption for key exchange</p>
+    </div>
+  </div>
+  
+  <div class="actions">
+    <a href="{% if session.get('user_id') %}{{ url_for('dashboard') }}{% else %}{{ url_for('register') }}{% endif %}" class="btn btn-primary">Get Started</a>
+    <a href="{{ url_for('login') }}" class="btn">Already have an account?</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,162 @@
+{% extends 'shared.html' %}
+{% block title %}Dashboard - SecureXchange{% endblock %}
+{% block content %}
+<h2>Welcome, {{ session['username'] }} <span class="badge">{{ role|title }}</span></h2>
+
+{% if role == 'organization' %}
+<div class="actions">
+  <a href="{{ url_for('upload') }}" class="btn btn-primary">Upload New File</a>
+</div>
+
+{% if pending_requests %}
+<section class="card alert-info">
+  <h3>Pending Access Requests ({{ pending_requests|length }})</h3>
+  <table class="table">
+    <thead>
+      <tr><th>Consultant</th><th>File</th><th>Message</th><th>Date</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for req in pending_requests %}
+      <tr>
+        <td>{{ req['consultant_name'] }}</td>
+        <td>{{ req['filename_original'] }}</td>
+        <td>{{ req['message'] or 'N/A' }}</td>
+        <td>{{ req['created_at']|int }}</td>
+        <td>
+          <form action="{{ url_for('approve_request', request_id=req['id']) }}" method="post" style="display:inline;">
+            <button class="btn btn-success" type="submit">Approve & Share Key</button>
+          </form>
+          <form action="{{ url_for('reject_request', request_id=req['id']) }}" method="post" style="display:inline;">
+            <button class="btn btn-danger" type="submit">Reject</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+<section class="card">
+  <h3>My Files</h3>
+  <table class="table">
+    <thead>
+      <tr><th>Name</th><th>Algorithm</th><th>Mode</th><th>Size</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for f in own_files %}
+      <tr>
+        <td>{{ f['filename_original'] }}</td>
+        <td>{{ f['algorithm'] }}</td>
+        <td>{{ f['mode'] or 'STREAM' }}</td>
+        <td>{{ f['size_cipher'] }} B</td>
+        <td>
+          <a class="btn" href="{{ url_for('decrypt_view', file_id=f['id']) }}">Decrypt/Download</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5">No files yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h3>All Access Requests</h3>
+  <table class="table">
+    <thead>
+      <tr><th>Consultant</th><th>File</th><th>Status</th><th>Date</th></tr>
+    </thead>
+    <tbody>
+      {% for req in access_requests %}
+      <tr>
+        <td>{{ req['consultant_name'] }}</td>
+        <td>{{ req['filename_original'] }}</td>
+        <td><span class="badge badge-{{ req['status'] }}">{{ req['status']|title }}</span></td>
+        <td>{{ req['created_at']|int }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4">No access requests.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% else %}
+<!-- Consultant View -->
+<div class="actions">
+  <a href="{{ url_for('browse_organizations') }}" class="btn btn-primary">Browse Organizations</a>
+</div>
+
+<section class="card">
+  <h3>My Access Requests</h3>
+  <table class="table">
+    <thead>
+      <tr><th>Organization</th><th>File</th><th>Status</th><th>Date</th></tr>
+    </thead>
+    <tbody>
+      {% for req in access_requests %}
+      <tr>
+        <td>{{ req['organization_name'] }}</td>
+        <td>{{ req['filename_original'] }}</td>
+        <td><span class="badge badge-{{ req['status'] }}">{{ req['status']|title }}</span></td>
+        <td>{{ req['created_at']|int }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4">No access requests yet. Browse organizations to request access.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h3>Files Shared With Me</h3>
+  <table class="table">
+    <thead>
+      <tr><th>Name</th><th>Algorithm</th><th>Mode</th><th>Size</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for f in shared_files %}
+      <tr>
+        <td>{{ f['filename_original'] }}</td>
+        <td>{{ f['algorithm'] }}</td>
+        <td>{{ f['mode'] or 'STREAM' }}</td>
+        <td>{{ f['size_cipher'] }} B</td>
+        <td>
+          <a class="btn" href="{{ url_for('decrypt_view', file_id=f['id']) }}">Decrypt/Download</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5">No files shared with you yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+<section class="card">
+  <h3>Performance Comparison</h3>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Algorithm</th><th>Mode</th><th>Operation</th><th>Avg Time (ms)</th><th>Avg Size In</th><th>Avg Size Out</th><th>N</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in stats %}
+      <tr>
+        <td>{{ row['algorithm'] }}</td>
+        <td>{{ row['mode'] }}</td>
+        <td>{{ row['operation'] }}</td>
+        <td>{{ '%.2f'|format(row['avg_time_ms'] or 0) }}</td>
+        <td>{{ row['avg_size_in'] or 0 }}</td>
+        <td>{{ row['avg_size_out'] or 0 }}</td>
+        <td>{{ row['n'] }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7">No performance data yet. Upload & decrypt to see comparison.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
